@@ -57,7 +57,7 @@ app.delete('/api/stations/:id', (req, res) => {
 
 // Sve pesme (sa filtriranjem i pretragom)
 app.get('/api/songs', (req, res) => {
-  const { station_id, search } = req.query;
+  const { station_id, search, from_date, to_date } = req.query;
   let query = `
     SELECT songs.*, stations.name as station_name 
     FROM songs 
@@ -73,6 +73,15 @@ app.get('/api/songs', (req, res) => {
   if (search) {
     query += " AND (artist LIKE ? OR title LIKE ?)";
     params.push(`%${search}%`, `%${search}%`);
+  }
+  if (from_date) {
+    query += " AND timestamp >= ?";
+    // Append 00:00:00 if just date is provided, though usually we can just string compare date
+    params.push(from_date + " 00:00:00");
+  }
+  if (to_date) {
+    query += " AND timestamp <= ?";
+    params.push(to_date + " 23:59:59");
   }
 
   query += " ORDER BY timestamp DESC";

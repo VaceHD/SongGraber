@@ -11,6 +11,8 @@ const Songs = () => {
   const [stations, setStations] = useState([]);
   const [selectedStation, setSelectedStation] = useState('');
   const [search, setSearch] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,14 +24,19 @@ const Songs = () => {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [selectedStation, search]); // Re-fetch on filter change too
+  }, [selectedStation, search, fromDate, toDate]); // Re-fetch on filter change too
 
   const fetchData = async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
       const [songsRes, stationsRes] = await Promise.all([
         axios.get(`${API_BASE}/songs`, { 
-          params: { station_id: selectedStation, search: search } 
+          params: { 
+            station_id: selectedStation, 
+            search: search,
+            from_date: fromDate,
+            to_date: toDate
+          } 
         }),
         axios.get(`${API_BASE}/stations`)
       ]);
@@ -48,17 +55,27 @@ const Songs = () => {
   };
 
   const exportToTxt = () => {
-    const content = songs.map(s => `${new Date(s.timestamp).toLocaleString('sr-RS')} - ${s.artist} - ${s.title} (${s.station_name})`).join('\n');
+    if (songs.length === 0) {
+      alert("Nema pesama za izvoz sa trenutnim filterima.");
+      return;
+    }
+    
+    // Format: %artist% - %song%
+    const content = songs.map(s => `${s.artist} - ${s.title}`).join('\n');
     const blob = new Blob([content], { type: 'text/plain' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pesme_${new Date().toISOString().split('T')[0]}.txt`;
+    
+    const stationName = selectedStation ? stations.find(s => s.id == selectedStation)?.name : 'sve_stanice';
+    const dateStr = fromDate || new Date().toISOString().split('T')[0];
+    
+    a.download = `pesme_${stationName}_${dateStr}.txt`;
     a.click();
   };
 
   const clearHistory = async () => {
-    if (!window.confirm('Obriši kompletnu istoriju pesama?')) return;
+    if (!window.confirm('Obriši kompletnu istoriju pesama za trenutno odabrane kriterijume?')) return;
     try {
       await axios.delete(`${API_BASE}/songs`, { params: { station_id: selectedStation } });
       fetchData();
@@ -94,36 +111,71 @@ const Songs = () => {
 
       {/* Filters Box */}
       <motion.section 
-        className="glass p-6 rounded-[2rem] flex flex-wrap gap-6 items-center"
+        className="glass p-6 rounded-[2rem] flex flex-col gap-6"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <form onSubmit={handleSearch} className="flex-1 min-w-[300px] relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-          <input
-            type="text"
-            placeholder="Pretraži umetnika ili pesmu..."
-            className="input pl-12 h-14"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </form>
-        
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-muted-foreground">
-            <Filter size={20} />
+        <div className="flex flex-wrap gap-6 items-center">
+          <form onSubmit={handleSearch} className="flex-1 min-w-[300px] relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
+            <input
+              type="text"
+              placeholder="Pretraži umetnika ili pesmu..."
+              className="input pl-12 h-14"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </form>
+          
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-muted-foreground">
+              <RadioIcon size={20} />
+            </div>
+            <select 
+              className="input min-w-[200px] h-14"
+              value={selectedStation}
+              onChange={(e) => setSelectedStation(e.target.value)}
+            >
+              <option value="">Sve Stanice</option>
+              {stations.map(s => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
           </div>
-          <select 
-            className="input min-w-[200px] h-14"
-            value={selectedStation}
-            onChange={(e) => setSelectedStation(e.target.value)}
-          >
-            <option value="">Sve Stanice</option>
-            {stations.map(s => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
+        </div>
+
+        <div className="flex flex-wrap gap-6 items-center border-t border-white/5 pt-6">
+          <div className="flex items-center gap-3 flex-1 min-w-[200px]">
+            <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-muted-foreground">
+              <Calendar size={20} />
+            </div>
+            <div className="flex-1 flex gap-2">
+              <input 
+                type="date"
+                className="input h-14 flex-1"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                placeholder="Od datuma"
+              />
+              <span className="flex items-center text-muted-foreground">do</span>
+              <input 
+                type="date"
+                className="input h-14 flex-1"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                placeholder="Do datuma"
+              />
+            </div>
+          </div>
+          {(fromDate || toDate) && (
+            <button 
+              onClick={() => { setFromDate(''); setToDate(''); }}
+              className="text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+            >
+              Poništi datume
+            </button>
+          )}
         </div>
       </motion.section>
 
@@ -138,7 +190,7 @@ const Songs = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                transition={{ delay: idx * 0.03 }}
+                transition={{ delay: Math.min(idx * 0.03, 1) }}
               >
                 <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-500 shrink-0">
                   <Music size={24} />
