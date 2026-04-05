@@ -61,7 +61,20 @@ const Songs = () => {
     }
     
     // Format: %artist% - %song%
-    const content = songs.map(s => `${s.artist} - ${s.title}`).join('\n');
+    // Filtriramo sve duplikate iz celog niza (set nam pomaže da držimo samo jedinstvene kombinacije)
+    const uniqueLines = [];
+    const seen = new Set();
+
+    songs.forEach(s => {
+      const line = `${s.artist.trim()} - ${s.title.trim()}`;
+      const lowerLine = line.toLowerCase();
+      if (!seen.has(lowerLine)) {
+        seen.add(lowerLine);
+        uniqueLines.push(line);
+      }
+    });
+
+    const content = uniqueLines.join('\n');
     const blob = new Blob([content], { type: 'text/plain' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
