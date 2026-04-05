@@ -1,0 +1,285 @@
+@import url('https://fonts.googleapis.com/css2?family=Hubot+Sans:ital,wght@0,200..900;1,200..900&family=Mona+Sans:ital,wght@0,200..900;1,200..900&family=Outfit:wght@100..900&display=swap');
+
+:root {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 98%;
+  
+  --card: 0 0% 4%;
+  --card-foreground: 0 0% 98%;
+  
+  --primary: 191 100% 50%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 240 4.8% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  
+  --muted: 240 4.8% 10%;
+  --muted-foreground: 240 5% 65%;
+  
+  --accent: 191 100% 50%;
+  --accent-foreground: 0 0% 98%;
+  
+  --border: 240 4% 12%;
+  --input: 240 4% 10%;
+  
+  --radius: 1rem;
+  
+  --glow-color: hsla(191, 100%, 50%, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Hubot Sans', 'Outfit', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  /* subtle grain or gradient background */
+  background-image: 
+    radial-gradient(at 0% 0%, hsla(191, 100%, 50%, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(263, 100%, 50%, 0.05) 0px, transparent 50%);
+}
+
+/* Typography styles */
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, hsl(var(--foreground)) 30%, hsl(var(--primary)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism V2 */
+.glass {
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5);
+}
+
+.glass:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 40px -12px var(--glow-color);
+}
+
+/* Layout Utilities */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Interactive Elements */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  cursor: pointer;
+  border: 1px solid transparent;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background: hsl(var(--primary));
+  color: black;
+  box-shadow: 0 4px 20px -8px hsl(var(--primary));
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px -4px hsl(var(--primary));
+  filter: brightness(1.05);
+}
+
+.btn-secondary {
+  background: hsl(var(--secondary));
+  color: white;
+  border-color: hsl(var(--border));
+}
+
+.btn-secondary:hover {
+  background: hsl(var(--muted));
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.input {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background: hsl(var(--input));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  color: white;
+  outline: none;
+  font-family: 'Hubot Sans', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.input:focus {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--muted));
+  box-shadow: 0 0 0 4px var(--glow-color);
+}
+
+/* Badge System */
+.badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.badge-active {
+  background: hsla(160, 100%, 40%, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge-paused {
+  background: hsla(38, 100%, 50%, 0.1);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+/* Cards */
+.card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) * 1.5);
+  padding: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  transform: scale(1.01) translateY(-4px);
+  border-color: rgba(191, 255, 255, 0.15);
+  background: linear-gradient(180deg, hsl(var(--card)) 0%, hsla(240, 5%, 8%, 1) 100%);
+}
+
+/* Navigation Specifics */
+.sidebar {
+  width: 280px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  border-right: 1px solid hsl(var(--border));
+  padding-bottom: 2rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: calc(var(--radius) * 0.75);
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+  color: white;
+  background: hsla(255, 255, 255, 0.03);
+}
+
+.nav-active {
+  color: hsl(var(--primary)) !important;
+  background: hsla(191, 100%, 50%, 0.05) !important;
+  border: 1px solid hsla(191, 100%, 50%, 0.1);
+}
+
+/* Scrollbar Eden style */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 5px;
+  border: 2px solid hsl(var(--background));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
+
+/* Mobile Navigation Fix */
+.mobile-nav-container {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 90% !important;
+  max-width: 400px !important;
+  z-index: 100 !important;
+  height: 64px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  padding: 0 16px !important;
+  border-radius: 32px !important;
+}
+
+.mobile-nav-container a {
+  text-decoration: none !important;
+  color: inherit !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+@media (min-width: 1280px) {
+  .mobile-nav-container { display: none !important; }
+}
+
+@media (max-width: 1279px) {
+  .sidebar { display: none !important; }
+  .mobile-nav-container { display: flex !important; }
+}
+
+/* Layout Root Fix */
+.layout-root {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+}
+
+.content-wrapper {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding-bottom: 110px !important; /* Spasing za mobile nav */
+}
+
+@media (min-width: 1280px) {
+  .content-wrapper { padding-bottom: 0 !important; }
+}
